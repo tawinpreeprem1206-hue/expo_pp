@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>||| PAN |||</title>
+<style>
+  :root{
+    --primary:#4f46e5; --primary-d:#4338ca; --primary-l:#eef2ff;
+    --ok:#16a34a; --ok-bg:#dcfce7; --bad:#dc2626; --bad-bg:#fee2e2;
+    --ink:#1e1b3a; --muted:#6b7280; --line:#e6e6f0; --card:#ffffff;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Sarabun",system-ui,sans-serif;
+    background:linear-gradient(180deg,#eef2ff 0%,#faf5ff 45%,#f5f3ff 100%);
+    color:var(--ink); min-height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:520px; margin:0 auto; padding:16px 16px 40px; min-height:100dvh; display:flex; flex-direction:column;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:0 10px 30px -12px rgba(79,70,229,.28);}
+  button{font-family:inherit; touch-action:manipulation; cursor:pointer;}
+  sup{font-size:.62em; vertical-align:super; line-height:0;}
+
+  /* ---- Start ---- */
+  #start{padding:26px 22px; text-align:center;}
+  .badge{display:inline-block; background:var(--primary-l); color:var(--primary-d); font-weight:700; font-size:13px; padding:6px 14px; border-radius:999px; letter-spacing:.3px;}
+  h1{font-size:26px; margin:14px 0 4px; letter-spacing:-.3px;}
+  .sub{color:var(--muted); font-size:15px; margin:0 0 18px;}
+  .cats{display:grid; grid-template-columns:1fr 1fr; gap:8px; text-align:left; margin:6px 0 22px;}
+  .cat{background:#fafaff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13px; display:flex; justify-content:space-between; align-items:center; gap:8px;}
+  .cat b{color:var(--primary-d);}
+  .stack{display:grid; gap:10px;}
+  .btn{width:100%; border:none; border-radius:14px; padding:16px; font-size:17px; font-weight:800; background:var(--primary); color:#fff; box-shadow:0 8px 18px -6px rgba(79,70,229,.6); transition:transform .06s, background .15s;}
+  .btn:active{transform:scale(.985); background:var(--primary-d);}
+  .btn.sec{background:#fff; color:var(--primary-d); border:1.5px solid var(--primary); box-shadow:none;}
+  .btn.sec:active{background:var(--primary-l);}
+  .hint{font-size:12px; color:var(--muted); margin-top:20px; line-height:1.5;}
+
+  /* ---- Learn (เนื้อหา) ---- */
+  #learn{display:none; flex-direction:column;}
+  .lbar{display:flex; align-items:center; gap:12px; margin-bottom:14px;}
+  .back{background:#fff; border:1.5px solid var(--line); color:var(--primary-d); font-weight:700; font-size:14px; padding:9px 15px; border-radius:999px;}
+  .ltitle{font-size:17px; font-weight:800;}
+  .lbody{padding:18px 16px 20px;}
+  .lsec{margin-bottom:18px;}
+  .lsec:last-of-type{margin-bottom:6px;}
+  .lh{font-size:14px; font-weight:800; color:var(--primary-d); margin:0 0 9px; padding-left:2px;}
+  .lrule{background:#fafaff; border:1px solid var(--line); border-left:3px solid var(--primary); border-radius:12px; padding:12px 14px; margin-bottom:8px;}
+  .lf{font-size:19px; font-weight:800; color:var(--ink); letter-spacing:-.2px; line-height:1.35;}
+  .lex{font-size:13.5px; color:var(--muted); margin-top:5px; line-height:1.5;}
+  .lsec-w .lrule{border-left-color:var(--bad); background:#fff7f7;}
+  .lsec-w .lf{color:var(--bad);}
+
+  /* ---- Quiz ---- */
+  #quiz{display:none; flex:1; flex-direction:column;}
+  .top{display:flex; align-items:center; gap:12px; margin-bottom:14px;}
+  .prog{flex:1; height:9px; background:#e5e5f2; border-radius:999px; overflow:hidden;}
+  .prog > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,#6366f1,#a855f7); border-radius:999px; transition:width .3s;}
+  .score{font-weight:800; font-size:14px; color:var(--primary-d); background:var(--primary-l); padding:5px 11px; border-radius:999px; white-space:nowrap;}
+  .qcard{padding:20px 20px 22px; flex:1; display:flex; flex-direction:column;}
+  .qmeta{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+  .qcat{font-size:12px; font-weight:700; color:#fff; background:var(--primary); padding:4px 11px; border-radius:999px;}
+  .qnum{font-size:13px; color:var(--muted); font-weight:700;}
+  .qtext{font-size:34px; font-weight:800; text-align:center; margin:14px 0 22px; letter-spacing:-.5px; line-height:1.25;}
+  .qtext.small{font-size:26px;}
+  .opts{display:grid; gap:11px;}
+  .opt{width:100%; text-align:center; padding:17px 12px; font-size:21px; font-weight:700; background:#fafaff; color:var(--ink); border:2px solid var(--line); border-radius:14px; transition:.12s;}
+  .opt:active{transform:scale(.99);}
+  .opt.correct{background:var(--ok-bg); border-color:var(--ok); color:var(--ok);}
+  .opt.wrong{background:var(--bad-bg); border-color:var(--bad); color:var(--bad);}
+  .opt.dim{opacity:.55;}
+  .opt:disabled{cursor:default;}
+  .explain{margin-top:16px; padding:13px 15px; border-radius:12px; font-size:14.5px; line-height:1.5; display:none;}
+  .explain.ok{background:var(--ok-bg); color:#14532d;}
+  .explain.bad{background:var(--bad-bg); color:#7f1d1d;}
+  .explain b{font-weight:800;}
+  .next{margin-top:16px; display:none;}
+
+  /* ---- Result ---- */
+  #result{display:none; padding:26px 22px; text-align:center;}
+  .ring{width:150px; height:150px; margin:6px auto 10px; border-radius:50%; display:grid; place-items:center; background:conic-gradient(var(--primary) var(--pct,0%), #e8e8f4 0);}
+  .ring > div{width:118px; height:118px; border-radius:50%; background:#fff; display:grid; place-items:center; flex-direction:column;}
+  .ring .big{font-size:38px; font-weight:800; color:var(--primary-d); line-height:1;}
+  .ring .lbl{font-size:12px; color:var(--muted); margin-top:2px;}
+  .rmsg{font-size:16px; font-weight:700; margin:6px 0 20px;}
+  .rrow{display:flex; align-items:center; gap:10px; margin:9px 0; text-align:left;}
+  .rrow .nm{font-size:13px; width:132px; flex:0 0 auto; color:var(--ink);}
+  .rbar{flex:1; height:10px; background:#eee; border-radius:999px; overflow:hidden;}
+  .rbar > i{display:block; height:100%; background:linear-gradient(90deg,#6366f1,#a855f7); border-radius:999px;}
+  .rval{font-size:12px; font-weight:800; color:var(--muted); width:42px; text-align:right; flex:0 0 auto;}
+  .foot{margin-top:24px; display:grid; gap:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- START -->
+  <div id="start" class="card">
+    <span class="badge"> PAN </span>
+    <h1>เลขยกกำลัง</h1>
+    <p class="sub"></p>
+    <div class="cats" id="catList"></div>
+    <div class="stack">
+      <button class="btn" onclick="startQuiz()">เริ่มทำแบบฝึก</button>
+      <button class="btn sec" onclick="showLearn()">อ่านสรุปสมบัติเลขยกกำลัง</button>
+    </div>
+    <p class="hint"></p>
+  </div>
+
+  <!-- LEARN (เนื้อหา) -->
+  <div id="learn">
+    <div class="lbar">
+      <button class="back" onclick="showStart()">← กลับ</button>
+      <div class="ltitle">สรุปสมบัติเลขยกกำลัง</div>
+    </div>
+    <div class="card lbody">
+      <div id="lessonBody"></div>
+      <button class="btn" style="margin-top:10px" onclick="startQuiz()">พร้อมแล้ว ทำแบบฝึกเลย →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <div class="top">
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="score" id="scoreTag">0 / 0</div>
+    </div>
+    <div class="qcard card">
+      <div class="qmeta">
+        <span class="qcat" id="qCat"></span>
+        <span class="qnum" id="qNum"></span>
+      </div>
+      <div class="qtext" id="qText"></div>
+      <div class="opts" id="opts"></div>
+      <div class="explain" id="explain"></div>
+      <button class="btn next" id="nextBtn" onclick="nextQ()">ถัดไป →</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result" class="card">
+    <div class="ring" id="ring"><div><span class="big" id="rBig">0%</span><span class="lbl" id="rSub">0/50</span></div></div>
+    <p class="rmsg" id="rMsg"></p>
+    <div id="rCats"></div>
+    <div class="foot">
+      <button class="btn" onclick="restart(false)">ทำใหม่ทั้งหมด</button>
+      <button class="btn sec" id="retryWrong" onclick="restart(true)">ทำเฉพาะข้อที่ผิด</button>
+      <button class="btn sec" onclick="showLearn()">ทบทวนสมบัติเลขยกกำลัง</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------- เนื้อหา: สมบัติเลขยกกำลัง ---------- */
+const LESSON = [
+ {h:"นิยาม", items:[
+   {f:"a^{n} = a · a · a · … (n ตัว)", ex:"a = ฐาน, n = เลขชี้กำลัง  เช่น 2^{4} = 2·2·2·2 = 16"}
+ ]},
+ {h:"สมบัติหลัก (a, b ≠ 0)", items:[
+   {f:"a^{m} · a^{n} = a^{m+n}", ex:"ฐานเท่ากันคูณกัน → บวกเลขชี้กำลัง  เช่น 2^{3}·2^{4} = 2^{7}"},
+   {f:"a^{m} ÷ a^{n} = a^{m−n}", ex:"ฐานเท่ากันหารกัน → ลบเลขชี้กำลัง  เช่น 5^{6}÷5^{2} = 5^{4}"},
+   {f:"(a^{m})^{n} = a^{mn}", ex:"กำลังของกำลัง → คูณเลขชี้กำลัง  เช่น (3^{2})^{4} = 3^{8}"},
+   {f:"(a·b)^{n} = a^{n} · b^{n}", ex:"กระจายกำลังเข้าผลคูณ  เช่น (2·5)^{3} = 2^{3}·5^{3}"},
+   {f:"(a/b)^{n} = a^{n} / b^{n}", ex:"กระจายกำลังเข้าเศษ–ส่วน  เช่น (2/3)^{2} = 4/9"}
+ ]},
+ {h:"เลขชี้กำลัง 0 และจำนวนลบ", items:[
+   {f:"a^{0} = 1", ex:"อะไรก็ตาม (ที่ไม่ใช่ 0) ยกกำลัง 0 = 1  เช่น 7^{0} = 1"},
+   {f:"a^{−n} = 1 / a^{n}", ex:"เลขชี้กำลังลบ = ส่วนกลับ  เช่น 2^{−3} = 1/2^{3} = 1/8"},
+   {f:"(a/b)^{−n} = (b/a)^{n}", ex:"กำลังลบ = กลับเศษส่วนแล้วเปลี่ยนเป็นบวก  เช่น (2/3)^{−1} = 3/2"}
+ ]},
+ {h:"เลขชี้กำลังเศษส่วน & ราก", items:[
+   {f:"a^{1/n} = ⁿ√a", ex:"ตัวส่วนคือรากที่เท่าไร  เช่น 9^{1/2} = √9 = 3,  27^{1/3} = 3"},
+   {f:"a^{m/n} = (ⁿ√a)^{m} = ⁿ√(a^{m})", ex:"ตัวเศษ = ยกกำลัง, ตัวส่วน = ถอดราก  เช่น 8^{2/3} = (∛8)² = 2² = 4"}
+ ]},
+ {h:"⚠️ กับดักที่ต้องระวัง", w:true, items:[
+   {f:"a^{m} + a^{n} ≠ a^{m+n}", ex:"บวก/ลบกัน ห้ามรวมเลขชี้กำลัง! (กฎบวกใช้กับการคูณเท่านั้น)"},
+   {f:"(a + b)^{n} ≠ a^{n} + b^{n}", ex:"เช่น (2+3)² = 25 ไม่ใช่ 4+9 = 13"},
+   {f:"−a^{n} ≠ (−a)^{n}", ex:"เช่น −2² = −4  แต่  (−2)² = +4  (วงเล็บสำคัญมาก)"}
+ ]}
+];
+
+/* ---------- คลังโจทย์ (50 ข้อ) ---------- */
+const C1="ค่ากำลังพื้นฐาน", C2="กฎการคูณ–หาร", C3="กำลังของกำลัง",
+      C4="เลขชี้กำลัง 0 และลบ", C5="เศษส่วน & ราก", C6="สมการเลขยกกำลัง";
+
+const QUESTIONS = [
+ // C1
+ {c:C1,q:"2^{5}",o:["25","32","10","64"],a:1,e:"2×2×2×2×2 = <b>32</b>"},
+ {c:C1,q:"3^{4}",o:["12","64","81","27"],a:2,e:"3×3×3×3 = <b>81</b>"},
+ {c:C1,q:"5^{3}",o:["15","125","25","75"],a:1,e:"5×5×5 = <b>125</b>"},
+ {c:C1,q:"4^{3}",o:["12","16","64","81"],a:2,e:"4×4×4 = <b>64</b>"},
+ {c:C1,q:"2^{10}",o:["100","512","1024","2048"],a:2,e:"2¹⁰ = <b>1024</b> (ควรจำ)"},
+ {c:C1,q:"10^{3}",o:["30","100","1000","300"],a:2,e:"10×10×10 = <b>1000</b>"},
+ {c:C1,q:"6^{2}",o:["12","36","18","30"],a:1,e:"6×6 = <b>36</b>"},
+ {c:C1,q:"2^{0}",o:["0","1","2","ไม่นิยาม"],a:1,e:"a⁰ = <b>1</b> เมื่อ a≠0"},
+ // C2
+ {c:C2,q:"2^{3} · 2^{5} = 2^{?}",o:["8","15","2","16"],a:0,e:"aᵐ·aⁿ = aᵐ⁺ⁿ → 3+5 = <b>8</b>"},
+ {c:C2,q:"3^{4} · 3^{3} = 3^{?}",o:["12","7","1","64"],a:1,e:"4+3 = <b>7</b>"},
+ {c:C2,q:"5^{6} ÷ 5^{2} = 5^{?}",o:["3","8","4","12"],a:2,e:"aᵐ÷aⁿ = aᵐ⁻ⁿ → 6−2 = <b>4</b>"},
+ {c:C2,q:"7^{9} ÷ 7^{9}",o:["0","1","7","7^{9}"],a:1,e:"9−9 = 0 และ 7⁰ = <b>1</b>"},
+ {c:C2,q:"a^{5} · a^{3} = a^{?}",o:["15","2","8","53"],a:2,e:"5+3 = <b>8</b>"},
+ {c:C2,q:"x^{10} ÷ x^{4} = x^{?}",o:["6","40","14","2.5"],a:0,e:"10−4 = <b>6</b>"},
+ {c:C2,q:"2^{6} ÷ 2^{3}",o:["2","4","8","9"],a:2,e:"2⁶⁻³ = 2³ = <b>8</b>"},
+ {c:C2,q:"10^{5} · 10^{-2} = 10^{?}",o:["3","7","-10","10"],a:0,e:"5 + (−2) = <b>3</b>"},
+ {c:C2,q:"a^{-3} · a^{7} = a^{?}",o:["-21","4","10","-4"],a:1,e:"−3 + 7 = <b>4</b>"},
+ {c:C2,q:"3^{2} · 3^{-5} = 3^{?}",o:["-3","-10","7","3"],a:0,e:"2 + (−5) = <b>−3</b>"},
+ // C3
+ {c:C3,q:"(2^{3})^{2} = 2^{?}",o:["5","6","8","9"],a:1,e:"(aᵐ)ⁿ = aᵐⁿ → 3×2 = <b>6</b>"},
+ {c:C3,q:"(5^{2})^{3} = 5^{?}",o:["5","6","8","9"],a:1,e:"2×3 = <b>6</b>"},
+ {c:C3,q:"(a^{4})^{5} = a^{?}",o:["9","20","45","1"],a:1,e:"4×5 = <b>20</b>"},
+ {c:C3,q:"(2·3)^{2}",o:["12","36","18","6"],a:1,e:"(ab)ⁿ = aⁿbⁿ → 2²·3² = 4·9 = <b>36</b>"},
+ {c:C3,q:"(x^{2})^{4} = x^{?}",o:["6","8","16","2"],a:1,e:"2×4 = <b>8</b>"},
+ {c:C3,q:"(3^{2})^{0}",o:["0","1","9","6"],a:1,e:"ยกกำลัง 0 = <b>1</b>"},
+ {c:C3,q:"(2^{2})^{3}",o:["32","64","12","16"],a:1,e:"(2²)³ = 2⁶ = <b>64</b>"},
+ {c:C3,q:"((a^{2})^{3})^{2} = a^{?}",o:["7","12","8","10"],a:1,e:"2×3×2 = <b>12</b>"},
+ // C4
+ {c:C4,q:"2^{-3}",o:["-8","-6","1/8","1/6"],a:2,e:"a⁻ⁿ = 1/aⁿ → 1/2³ = <b>1/8</b>"},
+ {c:C4,q:"5^{-2}",o:["-25","1/25","1/10","-10"],a:1,e:"1/5² = <b>1/25</b>"},
+ {c:C4,q:"10^{-1}",o:["-10","0.1","0.01","1"],a:1,e:"1/10 = <b>0.1</b>"},
+ {c:C4,q:"(1/2)^{-1}",o:["1/2","2","-2","-1/2"],a:1,e:"กลับเศษส่วน → <b>2</b>"},
+ {c:C4,q:"(2/3)^{-1}",o:["2/3","3/2","-3/2","6"],a:1,e:"กลับเศษส่วน → <b>3/2</b>"},
+ {c:C4,q:"3^{-1} + 3^{0}",o:["4/3","1/3","2","1"],a:0,e:"1/3 + 1 = <b>4/3</b>"},
+ {c:C4,q:"(1/3)^{-2}",o:["1/9","9","-9","6"],a:1,e:"(1/3)⁻² = 3² = <b>9</b>"},
+ {c:C4,q:"7^{0} + 2^{-2}",o:["5/4","1/4","2","5"],a:0,e:"1 + 1/4 = <b>5/4</b>"},
+ // C5
+ {c:C5,q:"9^{1/2}",o:["3","4.5","81","18"],a:0,e:"a^{1/2} = √a → √9 = <b>3</b>"},
+ {c:C5,q:"27^{1/3}",o:["9","3","81","6"],a:1,e:"รากที่ 3 ของ 27 = <b>3</b>"},
+ {c:C5,q:"16^{1/4}",o:["4","2","8","64"],a:1,e:"2⁴ = 16 → <b>2</b>"},
+ {c:C5,q:"4^{3/2}",o:["6","8","12","16"],a:1,e:"(√4)³ = 2³ = <b>8</b>"},
+ {c:C5,q:"8^{2/3}",o:["4","16","6","12"],a:0,e:"(∛8)² = 2² = <b>4</b>"},
+ {c:C5,q:"25^{1/2}",o:["5","12.5","625","50"],a:0,e:"√25 = <b>5</b>"},
+ {c:C5,q:"32^{1/5}",o:["2","6.4","16","4"],a:0,e:"2⁵ = 32 → <b>2</b>"},
+ {c:C5,q:"16^{3/4}",o:["8","12","64","4"],a:0,e:"(16^{1/4})³ = 2³ = <b>8</b>"},
+ {c:C5,q:"64^{1/2}",o:["8","32","6","16"],a:0,e:"√64 = <b>8</b>"},
+ {c:C5,q:"125^{2/3}",o:["25","50","10","250"],a:0,e:"(∛125)² = 5² = <b>25</b>"},
+ // C6
+ {c:C6,q:"2^{x} = 32, x = ?",o:["4","5","6","16"],a:1,e:"2⁵ = 32 → x = <b>5</b>"},
+ {c:C6,q:"3^{x} = 81, x = ?",o:["3","4","9","27"],a:1,e:"3⁴ = 81 → x = <b>4</b>"},
+ {c:C6,q:"5^{x} = 1, x = ?",o:["0","1","5","-1"],a:0,e:"a⁰ = 1 → x = <b>0</b>"},
+ {c:C6,q:"2^{x} = 1/8, x = ?",o:["3","-3","8","-8"],a:1,e:"1/8 = 2⁻³ → x = <b>−3</b>"},
+ {c:C6,q:"10^{x} = 0.01, x = ?",o:["-2","2","-1","-100"],a:0,e:"0.01 = 10⁻² → x = <b>−2</b>"},
+ {c:C6,q:"4^{x} = 8, x = ?",o:["2","3/2","3","2/3"],a:1,e:"2²ˣ = 2³ → 2x = 3 → x = <b>3/2</b>"}
+];
+
+/* ---------- helpers ---------- */
+function fmt(s){ return s.replace(/\^\{([^}]*)\}/g,'<sup>$1</sup>'); }
+function hideAll(){ ['start','learn','quiz','result'].forEach(id=>document.getElementById(id).style.display='none'); }
+
+/* ---------- state ---------- */
+let deck=[], idx=0, score=0, wrongPool=null;
+
+/* start-screen category summary */
+(function(){
+  const counts={}; QUESTIONS.forEach(q=>counts[q.c]=(counts[q.c]||0)+1);
+  document.getElementById('catList').innerHTML =
+    Object.entries(counts).map(([k,v])=>`<div class="cat"><span>${k}</span><b>${v}</b></div>`).join('');
+})();
+
+/* ---------- navigation ---------- */
+function showStart(){ hideAll(); document.getElementById('start').style.display='block'; window.scrollTo(0,0); }
+function showLearn(){
+  hideAll();
+  document.getElementById('lessonBody').innerHTML = LESSON.map(sec=>`
+    <div class="lsec ${sec.w?'lsec-w':''}">
+      <div class="lh">${sec.h}</div>
+      ${sec.items.map(it=>`
+        <div class="lrule">
+          <div class="lf">${fmt(it.f)}</div>
+          <div class="lex">${fmt(it.ex)}</div>
+        </div>`).join('')}
+    </div>`).join('');
+  document.getElementById('learn').style.display='flex';
+  window.scrollTo(0,0);
+}
+
+/* ---------- quiz ---------- */
+function buildDeck(source){
+  return source.map(q=>({
+    c:q.c, q:q.q, e:q.e, orig:q,
+    opts:q.o.map((t,i)=>({t, ok:i===q.a}))
+  }));
+}
+
+function startQuiz(){ deck=buildDeck(wrongPool||QUESTIONS); idx=0; score=0; wrongPool=null;
+  hideAll();
+  document.getElementById('quiz').style.display='flex';
+  render(); window.scrollTo(0,0);
+}
+
+function render(){
+  const it=deck[idx];
+  document.getElementById('qCat').textContent=it.c;
+  document.getElementById('qNum').textContent=`ข้อ ${idx+1} / ${deck.length}`;
+  const qt=document.getElementById('qText');
+  qt.innerHTML=fmt(it.q);
+  qt.classList.toggle('small', it.q.length>16);
+  document.getElementById('scoreTag').textContent=`${score} / ${deck.length}`;
+  document.getElementById('progBar').style.width=(idx/deck.length*100)+'%';
+
+  const ex=document.getElementById('explain'); ex.style.display='none'; ex.className='explain';
+  document.getElementById('nextBtn').style.display='none';
+
+  const box=document.getElementById('opts'); box.innerHTML='';
+  it.opts.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.innerHTML=fmt(o.t);
+    b.onclick=()=>choose(i,b);
+    box.appendChild(b);
+  });
+}
+
+function choose(i,btn){
+  const it=deck[idx];
+  const buttons=[...document.querySelectorAll('#opts .opt')];
+  buttons.forEach((b,j)=>{ b.disabled=true; if(!it.opts[j].ok) b.classList.add('dim'); });
+  const correct = it.opts[i].ok;
+  const ex=document.getElementById('explain');
+  if(correct){
+    btn.classList.add('correct'); btn.classList.remove('dim'); score++;
+    ex.classList.add('ok'); ex.innerHTML='✅ ถูกต้อง! &nbsp; '+fmt(it.e);
+  }else{
+    btn.classList.add('wrong');
+    buttons.forEach((b,j)=>{ if(it.opts[j].ok){ b.classList.add('correct'); b.classList.remove('dim'); } });
+    ex.classList.add('bad'); ex.innerHTML='❌ ยังไม่ใช่ &nbsp; '+fmt(it.e);
+    it.orig._wrong=true;
+  }
+  ex.style.display='block';
+  document.getElementById('scoreTag').textContent=`${score} / ${deck.length}`;
+  document.getElementById('nextBtn').style.display='block';
+  document.getElementById('nextBtn').textContent = (idx+1<deck.length)? 'ถัดไป →' : 'ดูผลคะแนน';
+}
+
+function nextQ(){
+  idx++;
+  if(idx<deck.length){ render(); document.getElementById('quiz').scrollIntoView({behavior:'smooth',block:'start'}); }
+  else finish();
+}
+
+function finish(){
+  document.getElementById('progBar').style.width='100%';
+  hideAll();
+  const res=document.getElementById('result'); res.style.display='block';
+  const total=deck.length, pct=Math.round(score/total*100);
+  document.getElementById('ring').style.setProperty('--pct',pct+'%');
+  document.getElementById('rBig').textContent=pct+'%';
+  document.getElementById('rSub').textContent=`${score}/${total} ข้อ`;
+  let msg = pct>=90?'เก่งมากค้าบ ได้มากกว่า 90% เลยนะะ' : pct>=75?'เก่งจังได้ตั้ง 75% แหนะะ' : pct>=50?'พอได้แต่ฝึกเพิ่มนิดนึงนะะ' : 'ลองทำใหม่นะะ';
+  document.getElementById('rMsg').textContent=msg;
+
+  const stat={};
+  deck.forEach(it=>{ const c=it.c; stat[c]=stat[c]||{n:0,ok:0}; stat[c].n++; if(!it.orig._wrong) stat[c].ok++; });
+  document.getElementById('rCats').innerHTML = Object.entries(stat).map(([c,s])=>{
+    const p=Math.round(s.ok/s.n*100);
+    return `<div class="rrow"><div class="nm">${c}</div><div class="rbar"><i style="width:${p}%"></i></div><div class="rval">${s.ok}/${s.n}</div></div>`;
+  }).join('');
+
+  const wrongCount=QUESTIONS.filter(q=>q._wrong).length;
+  document.getElementById('retryWrong').style.display = wrongCount? 'block':'none';
+  document.getElementById('retryWrong').textContent = `ทำเฉพาะข้อที่ผิด (${wrongCount})`;
+  window.scrollTo(0,0);
+}
+
+function restart(onlyWrong){
+  if(onlyWrong){ wrongPool=QUESTIONS.filter(q=>q._wrong); }
+  QUESTIONS.forEach(q=>delete q._wrong);
+  startQuiz();
+}
+</script>
+</body>
+</html>
